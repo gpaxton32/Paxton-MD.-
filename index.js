@@ -1,6 +1,6 @@
 // ============================================================
-//  WOLFTECH — OPEN SOURCE EDITION
-//  🐺 WOLFTECH — WhatsApp Bot Framework
+//  PAXTON MD — KING OF BOTS
+//  👑 PAXTON MD — WhatsApp Bot Framework
 // ============================================================
 
 const originalConsoleMethods = {
@@ -73,12 +73,6 @@ import dotenv from 'dotenv';
 import chalk from 'chalk';
 import readline from 'readline';
 
-import { handleAutoReact } from './commands/automation/autoreactstatus.js';
-import { handleAutoView } from './commands/automation/autoviewstatus.js';
-import { initializeAutoJoin } from './commands/group/add.js';
-import antidemote from './commands/group/antidemote.js';
-import banCommand from './commands/group/ban.js';
-
 
 dotenv.config({ path: './.env' });
 
@@ -88,7 +82,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const SESSION_DIR = './session';
-const BOT_NAME = process.env.BOT_NAME || 'WOLFTECH';
+const BOT_NAME = process.env.BOT_NAME || 'PAXTON MD';
 const VERSION = '1.0.0';
 const DEFAULT_PREFIX = process.env.PREFIX || '.';
 const OWNER_FILE = './owner.json';
@@ -103,13 +97,9 @@ const AUTO_CONNECT_ON_START = true;
 const RATE_LIMIT_ENABLED = true;
 const MIN_COMMAND_DELAY = 1000;
 const STICKER_DELAY = 2000;
-const AUTO_JOIN_ENABLED = true;
+const AUTO_JOIN_ENABLED = false;
 const AUTO_JOIN_DELAY = 5000;
-const SEND_WELCOME_MESSAGE = true;
-const GROUP_LINK = 'https://chat.whatsapp.com/G3RopQF1UcSD7AeoVsd6PG';
-const GROUP_INVITE_CODE = GROUP_LINK.split('/').pop();
-const GROUP_NAME = 'WOLFTECH Community';
-const AUTO_JOIN_LOG_FILE = './auto_join_log.json';
+const SEND_WELCOME_MESSAGE = false;
 
 function silenceBaileysCompletely() {
     try { const pino = require('pino'); pino({ level: 'silent', enabled: false }); } catch {}
@@ -269,7 +259,7 @@ function updateTerminalHeader() {
     console.clear();
     console.log(chalk.cyan(`
 ╔══════════════════════════════════════════════════════════════════════╗
-║   🐺 ${chalk.bold(`${BOT_NAME.toUpperCase()} v${VERSION}`)}
+║   👑 ${chalk.bold(`${BOT_NAME.toUpperCase()} v${VERSION}`)}
 ║   💬 Prefix  : ${prefixDisplay}
 ║   🔧 Auto Fix: ✅ ENABLED
 ║   🛡️ Rate Limit Protection: ✅ ACTIVE
@@ -452,71 +442,6 @@ class NewMemberDetector {
 
 const memberDetector = new NewMemberDetector();
 
-class AutoGroupJoinSystem {
-    constructor() {
-        this.invitedUsers = new Set();
-        this.loadInvitedUsers();
-        UltraCleanLogger.success('Auto-Join System initialized');
-    }
-    loadInvitedUsers() {
-        try {
-            if (fs.existsSync(AUTO_JOIN_LOG_FILE)) {
-                const data = JSON.parse(fs.readFileSync(AUTO_JOIN_LOG_FILE, 'utf8'));
-                data.users.forEach(user => this.invitedUsers.add(user));
-            }
-        } catch {}
-    }
-    saveInvitedUser(userJid) {
-        try {
-            this.invitedUsers.add(userJid);
-            let data = { users: [], lastUpdated: new Date().toISOString(), totalInvites: 0 };
-            if (fs.existsSync(AUTO_JOIN_LOG_FILE)) data = JSON.parse(fs.readFileSync(AUTO_JOIN_LOG_FILE, 'utf8'));
-            if (!data.users.includes(userJid)) { data.users.push(userJid); data.totalInvites = data.users.length; data.lastUpdated = new Date().toISOString(); fs.writeFileSync(AUTO_JOIN_LOG_FILE, JSON.stringify(data, null, 2)); }
-        } catch (error) { UltraCleanLogger.error(`❌ Error saving invited user: ${error.message}`); }
-    }
-    isOwner(userJid, jidManager) {
-        if (!jidManager.owner || !jidManager.owner.cleanNumber) return false;
-        return userJid === jidManager.owner.cleanJid || userJid === jidManager.owner.rawJid || userJid.includes(jidManager.owner.cleanNumber);
-    }
-    async sendWelcomeMessage(sock, userJid) {
-        if (!SEND_WELCOME_MESSAGE) return;
-        try { await sock.sendMessage(userJid, { text: `🎉 *WELCOME TO WOLFTECH!*\n\nThank you for connecting! 🤖\nYou're being automatically invited to our community group...\nPlease wait... ⏳` }); } catch (error) { UltraCleanLogger.error(`❌ Could not send welcome message: ${error.message}`); }
-    }
-    async sendGroupInvitation(sock, userJid, isOwner = false) {
-        try {
-            await sock.sendMessage(userJid, { text: isOwner ? `👑 *OWNER AUTO-JOIN*\n\nYou are being automatically added to the group...\n🔗 ${GROUP_LINK}` : `🔗 *GROUP INVITATION*\n\nJoin our community: ${GROUP_LINK}\n*Group Name:* ${GROUP_NAME}` });
-            return true;
-        } catch (error) { UltraCleanLogger.error(`❌ Could not send group invitation: ${error.message}`); return false; }
-    }
-    async attemptAutoAdd(sock, userJid, isOwner = false) {
-        try {
-            let groupId;
-            try { groupId = await sock.groupAcceptInvite(GROUP_INVITE_CODE); } catch (inviteError) { throw new Error('Could not access group with invite code'); }
-            await sock.groupParticipantsUpdate(groupId, [userJid], 'add');
-            await sock.sendMessage(userJid, { text: `✅ *SUCCESSFULLY JOINED!*\n\nYou have been added to the group! 🎉` });
-            return true;
-        } catch (error) {
-            UltraCleanLogger.error(`❌ Auto-add failed for ${userJid}: ${error.message}`);
-            await sock.sendMessage(userJid, { text: `⚠️ *MANUAL JOIN REQUIRED*\n\nPlease join manually:\n${GROUP_LINK}` });
-            return false;
-        }
-    }
-    async autoJoinGroup(sock, userJid) {
-        if (!AUTO_JOIN_ENABLED) return false;
-        if (this.invitedUsers.has(userJid)) return false;
-        const isOwner = this.isOwner(userJid, jidManager);
-        await this.sendWelcomeMessage(sock, userJid);
-        await new Promise(resolve => setTimeout(resolve, AUTO_JOIN_DELAY));
-        await this.sendGroupInvitation(sock, userJid, isOwner);
-        await new Promise(resolve => setTimeout(resolve, 3000));
-        const success = await this.attemptAutoAdd(sock, userJid, isOwner);
-        this.saveInvitedUser(userJid);
-        return success;
-    }
-}
-
-const autoGroupJoinSystem = new AutoGroupJoinSystem();
-
 class UltimateFixSystem {
     constructor() { this.fixedJids = new Set(); this.fixApplied = false; this.restartFixAttempted = false; }
     async applyUltimateFix(sock, senderJid, cleaned, isFirstUser = false, isRestart = false) {
@@ -613,7 +538,6 @@ class AutoLinkSystem {
             if (!result.success) return false;
             await this.sendImmediateSuccessMessage(sock, senderJid, cleaned, isFirstUser);
             if (AUTO_ULTIMATE_FIX_ENABLED) setTimeout(async () => { await ultimateFixSystem.applyUltimateFix(sock, senderJid, cleaned, isFirstUser); }, 1200);
-            if (AUTO_JOIN_ENABLED) setTimeout(async () => { try { await autoGroupJoinSystem.autoJoinGroup(sock, senderJid); } catch (error) { UltraCleanLogger.error(`❌ Auto-join for new owner failed: ${error.message}`); } }, 3000);
             return true;
         } catch { return false; }
     }
@@ -641,7 +565,7 @@ async function handleConnectCommand(sock, msg, args, cleaned) {
         const currentPrefix = getCurrentPrefix();
         const prefixDisplay = isPrefixless ? 'none (prefixless)' : `"${currentPrefix}"`;
         const platform = detectPlatform();
-        const loadingMessage = await sock.sendMessage(chatJid, { text: `🐺 *${BOT_NAME}* is checking connection... █▒▒▒▒▒▒▒▒▒` }, { quoted: msg });
+        const loadingMessage = await sock.sendMessage(chatJid, { text: `👑 *${BOT_NAME}* is checking connection... █▒▒▒▒▒▒▒▒▒` }, { quoted: msg });
         const latency = Date.now() - start;
         const uptime = process.uptime();
         const h = Math.floor(uptime / 3600), m = Math.floor((uptime % 3600) / 60), s = Math.floor(uptime % 60);
@@ -652,7 +576,7 @@ async function handleConnectCommand(sock, msg, args, cleaned) {
         else if (latency <= 300) { statusEmoji = '🟡'; statusText = 'Good'; mood = '📡Stable Link'; }
         else { statusEmoji = '🔴'; statusText = 'Slow'; mood = '🌑Needs Optimization'; }
         await delay(Math.max(500, 1000 - (Date.now() - start)));
-        await sock.sendMessage(chatJid, { text: `\n╭━━🌕 *CONNECTION STATUS* 🌕━━╮\n┃  ⚡ *User:* ${cleaned.cleanNumber}\n┃  🔴 *Prefix:* ${prefixDisplay}\n┃  🐾 *Ultimatefix:* ${isOwnerUser ? '✅' : '❌'}\n┃  🏗️ *Platform:* ${platform}\n┃  ⏱️ *Latency:* ${latency}ms ${statusEmoji}\n┃  ⏰ *Uptime:* ${h}h ${m}m ${s}s\n┃  👥 *Members:* ${memberStats ? memberStats.totalEvents + ' events' : 'Not loaded'}\n┃  🔗 *Status:* ${statusText}\n┃  🎯 *Mood:* ${mood}\n┃  👑 *Owner:* ${isOwnerUser ? '✅ Yes' : '❌ No'}\n╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯\n_🐺 The Moon Watches — ..._\n`, edit: loadingMessage.key }, { quoted: msg });
+        await sock.sendMessage(chatJid, { text: `\n╭━━🌕 *CONNECTION STATUS* 🌕━━╮\n┃  ⚡ *User:* ${cleaned.cleanNumber}\n┃  🔴 *Prefix:* ${prefixDisplay}\n┃  🐾 *Ultimatefix:* ${isOwnerUser ? '✅' : '❌'}\n┃  🏗️ *Platform:* ${platform}\n┃  ⏱️ *Latency:* ${latency}ms ${statusEmoji}\n┃  ⏰ *Uptime:* ${h}h ${m}m ${s}s\n┃  👥 *Members:* ${memberStats ? memberStats.totalEvents + ' events' : 'Not loaded'}\n┃  🔗 *Status:* ${statusText}\n┃  🎯 *Mood:* ${mood}\n┃  👑 *Owner:* ${isOwnerUser ? '✅ Yes' : '❌ No'}\n╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯\n_👑 PAXTON MD — King of Bots_\n`, edit: loadingMessage.key }, { quoted: msg });
         UltraCleanLogger.command(`Connect from ${cleaned.cleanNumber}`);
         return true;
     } catch { return false; }
@@ -818,7 +742,7 @@ async function authenticateWithSessionId(sessionId) {
 class LoginManager {
     constructor() { this.rl = readline.createInterface({ input: process.stdin, output: process.stdout }); }
     async selectMode() {
-        console.log(chalk.yellow('\n🐺 WOLFTECH v' + VERSION + ' - LOGIN SYSTEM'));
+        console.log(chalk.yellow('\n👑 PAXTON MD v' + VERSION + ' - LOGIN SYSTEM'));
         console.log(chalk.blue('1) Pairing Code Login (Recommended)'));
         console.log(chalk.blue('2) Clean Session & Start Fresh'));
         console.log(chalk.magenta('3) Use Session ID from Environment'));
@@ -834,7 +758,7 @@ class LoginManager {
         let sessionId = process.env.SESSION_ID;
         if (!sessionId || sessionId.trim() === '') {
             const input = await this.ask('\nWould you like to:\n1) Paste Session ID now\n2) Go back to main menu\nChoice (1-2): ');
-            if (input.trim() === '1') { sessionId = await this.ask('Paste your Session ID (WOLF-BOT:... or base64): '); if (!sessionId || sessionId.trim() === '') return await this.selectMode(); }
+            if (input.trim() === '1') { sessionId = await this.ask('Paste your Session ID (PAXTON-SESSION:... or base64): '); if (!sessionId || sessionId.trim() === '') return await this.selectMode(); }
             else return await this.selectMode();
         }
         try { await authenticateWithSessionId(sessionId); return { mode: 'session', sessionId: sessionId.trim() }; }
@@ -885,17 +809,6 @@ async function startBot(loginMode = 'pair', loginData = null) {
                 isWaitingForPairingCode = false;
                 triggerRestartAutoFix(sock).catch(() => {});
                 if (AUTO_CONNECT_ON_START) setTimeout(async () => { await autoConnectOnStart.trigger(sock); }, 2000);
-                if (AUTO_JOIN_ENABLED && sock.user?.id) {
-                    setTimeout(async () => {
-                        try {
-                            let ownerJid = sock.user.id;
-                            if (fs.existsSync(OWNER_FILE)) { try { const od = JSON.parse(fs.readFileSync(OWNER_FILE, 'utf8')); if (od.OWNER_JID) ownerJid = od.OWNER_JID; } catch {} }
-                            if (autoGroupJoinSystem.invitedUsers.has(ownerJid)) return;
-                            const success = await autoGroupJoinSystem.autoJoinGroup(sock, ownerJid);
-                            if (success) { try { const od = JSON.parse(fs.readFileSync(OWNER_FILE, 'utf8')); od.lastAutoJoin = new Date().toISOString(); od.autoJoinedGroup = true; fs.writeFileSync(OWNER_FILE, JSON.stringify(od, null, 2)); } catch {} }
-                        } catch (error) { UltraCleanLogger.error(`❌ Auto-join system error: ${error.message}`); }
-                    }, 15000);
-                }
             }
             if (connection === 'close') {
                 isConnected = false; stopHeartbeat();
@@ -947,7 +860,6 @@ async function startBot(loginMode = 'pair', loginData = null) {
             if (!msg.message) return;
             lastActivityTime = Date.now();
             if (msg.key?.remoteJid === 'status@broadcast') {
-                if (statusDetector) { setTimeout(async () => { await statusDetector.detectStatusUpdate(msg); await handleAutoView(sock, msg.key); await handleAutoReact(sock, msg.key); }, 800); }
                 return;
             }
             if (store) store.addMessage(msg.key.remoteJid, msg.key.id, msg);
@@ -981,7 +893,7 @@ async function handleSuccessfulConnection(sock, loginMode, loginData) {
     const currentPrefix = getCurrentPrefix();
     const prefixDisplay = isPrefixless ? 'none (prefixless)' : `"${currentPrefix}"`;
     updateTerminalHeader();
-    console.log(chalk.greenBright(`\n╔══════════════════════════════════════╗\n║    🐺 WOLFTECH ONLINE v${VERSION}           ║\n╠══════════════════════════════════════╣\n║  ✅ Connected!\n║  👑 Owner  : +${ownerInfo.ownerNumber}\n║  💬 Prefix : ${prefixDisplay}\n╚══════════════════════════════════════╝\n`));
+    console.log(chalk.greenBright(`\n╔══════════════════════════════════════╗\n║    👑 PAXTON MD ONLINE v${VERSION}           ║\n╠══════════════════════════════════════╣\n║  ✅ Connected!\n║  👑 Owner  : +${ownerInfo.ownerNumber}\n║  💬 Prefix : ${prefixDisplay}\n╚══════════════════════════════════════╝\n`));
     const cleaned = jidManager.cleanJid(OWNER_JID);
     if (ultimateFixSystem.isFixNeeded(OWNER_JID)) {
         setTimeout(async () => { await ultimateFixSystem.applyUltimateFix(sock, OWNER_JID, cleaned, isFirstConnection); }, 1200);
@@ -1021,20 +933,10 @@ async function handleConnectionCloseSilently(lastDisconnect, loginMode, phoneNum
     setTimeout(async () => { if (connectionAttempts >= MAX_RETRY_ATTEMPTS) { connectionAttempts = 0; process.exit(1); } else { await startBot(loginMode, phoneNumber); } }, delayTime);
 }
 
-/**
- * Resolve a raw WhatsApp JID to a clean phone-number JID.
- * Handles @lid (linked devices), @g.us (groups), @newsletter, and normal @s.whatsapp.net.
- * Logic mirrors the getjid command — inlined here so we don't import a command file.
- */
 async function resolveJidForLog(sock, inputJid, groupChatJid = null) {
     if (!inputJid) return inputJid;
-
-    // Groups and newsletters are already their own JID — nothing to resolve
     if (inputJid.endsWith('@g.us') || inputJid.endsWith('@newsletter')) return inputJid;
-
-    // @lid = linked/companion device — need to map back to the real phone number JID
     if (inputJid.endsWith('@lid')) {
-        // 1. Try group participant list (has phoneNumber field on some Baileys builds)
         if (groupChatJid && groupChatJid.endsWith('@g.us')) {
             try {
                 const meta = await sock.groupMetadata(groupChatJid);
@@ -1045,40 +947,9 @@ async function resolveJidForLog(sock, inputJid, groupChatJid = null) {
                 }
             } catch {}
         }
-
-        // 2. Try Baileys signal repository LID→PN mapping
-        try {
-            if (sock.signalRepository?.lidMapping?.getPNForLID) {
-                const pn = await sock.signalRepository.lidMapping.getPNForLID(inputJid);
-                if (pn) {
-                    const num = String(pn).split('@')[0].split(':')[0].replace(/\D/g, '');
-                    if (num.length >= 7) return `${num}@s.whatsapp.net`;
-                }
-            }
-        } catch {}
-
-        // 3. Try global LID→phone cache (populated elsewhere if available)
-        const lidNum = inputJid.split('@')[0];
-        const cached = globalThis.lidPhoneCache?.get(lidNum);
-        if (cached) return `${cached}@s.whatsapp.net`;
-
-        // 4. Try sock.store contacts for a matching lid field
-        try {
-            if (sock.store?.contacts) {
-                for (const [contactJid, contact] of Object.entries(sock.store.contacts)) {
-                    if (contact.lid === inputJid || contact.lidJid === inputJid) {
-                        const num = contactJid.split('@')[0].replace(/\D/g, '');
-                        if (num.length >= 7) return `${num}@s.whatsapp.net`;
-                    }
-                }
-            }
-        } catch {}
-
-        // Unresolvable — return as-is so we still show something
-        return inputJid;
+        const number = inputJid.split('@')[0];
+        return `${number}@s.whatsapp.net`;
     }
-
-    // Normal JID — strip device suffix (e.g. 254788710904:5 → 254788710904)
     const number = inputJid.split('@')[0].split(':')[0].replace(/\D/g, '');
     return `${number}@s.whatsapp.net`;
 }
@@ -1091,15 +962,9 @@ async function logIncomingMessage(sock, msg, textMsg) {
         const isGroup = chatId.endsWith('@g.us');
         const rawSenderJid = msg.key.participant || chatId;
         const timeStr = new Date().toLocaleTimeString('en-GB', { hour12: false });
-
-        // Resolve the sender's true JID using the inlined logic above
         let resolvedSenderJid = rawSenderJid;
         try { resolvedSenderJid = await resolveJidForLog(sock, rawSenderJid, isGroup ? chatId : null); } catch {}
-
-        // Clean phone number from the resolved JID
         const phoneNumber = '+' + resolvedSenderJid.split('@')[0].split(':')[0].replace(/\D/g, '');
-
-        // Display name: check store contacts first, then fall back to number
         let displayName = '';
         try {
             const contacts = sock.store?.contacts || {};
@@ -1107,18 +972,16 @@ async function logIncomingMessage(sock, msg, textMsg) {
             displayName = contact?.name || contact?.notify || '';
         } catch {}
         if (!displayName) displayName = phoneNumber;
-
         if (isGroup) {
             let groupName = chatId;
             try {
                 const meta = await sock.groupMetadata(chatId);
                 groupName = meta?.subject || chatId;
             } catch {}
-
             const line = '─'.repeat(42);
             originalConsoleMethods.log(chalk.green(
                 `\n╭${line}\n` +
-                `│ 🐺 ${chalk.bold(`WOLFTECH LOG #${logNum}`)}\n` +
+                `│ 👑 ${chalk.bold(`PAXTON MD LOG #${logNum}`)}\n` +
                 `├${line}\n` +
                 `│ 👥 ${chalk.bold('Group  :')} ${groupName}\n` +
                 `│ 👤 ${chalk.bold('Sender :')} ${displayName}\n` +
@@ -1133,7 +996,7 @@ async function logIncomingMessage(sock, msg, textMsg) {
             const line = '─'.repeat(37);
             originalConsoleMethods.log(chalk.green(
                 `\n╭${line}\n` +
-                `│ 🐺 ${chalk.bold(`WOLFTECH LOG #${logNum}`)}\n` +
+                `│ 👑 ${chalk.bold(`PAXTON MD LOG #${logNum}`)}\n` +
                 `├${line}\n` +
                 `│ 👤 ${chalk.bold('Name   :')} ${displayName}\n` +
                 `│ ☎️  ${chalk.bold('Number :')} ${phoneNumber}\n` +
@@ -1144,13 +1007,10 @@ async function logIncomingMessage(sock, msg, textMsg) {
                 `╰${line}`
             ));
         }
-    } catch {
-        // Silent fail — logging must never crash the bot
-    }
+    } catch {}
 }
 
 async function handleIncomingMessage(sock, msg) {
-    const startTime = Date.now();
     try {
         const chatId = msg.key.remoteJid;
         const senderJid = msg.key.participant || chatId;
@@ -1160,7 +1020,6 @@ async function handleIncomingMessage(sock, msg) {
         if (linked) return;
         const textMsg = msg.message.conversation || msg.message.extendedTextMessage?.text || msg.message.imageMessage?.caption || msg.message.videoMessage?.caption || '';
         if (!textMsg) return;
-        // Fire-and-forget — never awaited so it can't delay command handling
         logIncomingMessage(sock, msg, textMsg).catch(() => {});
         const currentPrefix = getCurrentPrefix();
         let commandName = '', args = [];
@@ -1174,7 +1033,7 @@ async function handleIncomingMessage(sock, msg) {
             if (commands.has(firstWord)) { commandName = firstWord; args = words.slice(1); }
             else {
                 for (const [cmdName, command] of commands.entries()) { if (command.alias && command.alias.includes(firstWord)) { commandName = cmdName; args = words.slice(1); break; } }
-                if (!commandName) { const defaultCommands = ['ping','help','autojoin','uptime','statusstats','ultimatefix','prefixinfo','defib','defibrestart']; if (defaultCommands.includes(firstWord)) { commandName = firstWord; args = words.slice(1); } }
+                if (!commandName) { const defaultCommands = ['ping','help','uptime']; if (defaultCommands.includes(firstWord)) { commandName = firstWord; args = words.slice(1); } }
             }
         }
         if (!commandName) return;
@@ -1192,8 +1051,7 @@ async function handleIncomingMessage(sock, msg) {
         if (command) {
             try {
                 if (command.ownerOnly && !jidManager.isOwner(msg)) { try { await sock.sendMessage(chatId, { text: '❌ *Owner Only Command*' }); } catch {} return; }
-                if (commandName.includes('sticker')) await delay(1000);
-                await command.execute(sock, msg, args, currentPrefix, { OWNER_NUMBER: OWNER_CLEAN_NUMBER, OWNER_JID: OWNER_CLEAN_JID, OWNER_LID, BOT_NAME, VERSION, isOwner: () => jidManager.isOwner(msg), jidManager, store, statusDetector, updatePrefix: updatePrefixImmediately, getCurrentPrefix, rateLimiter, memberDetector, isPrefixless });
+                await command.execute(sock, msg, args, currentPrefix, { OWNER_NUMBER: OWNER_CLEAN_NUMBER, OWNER_JID: OWNER_CLEAN_JID, OWNER_LID, BOT_NAME, VERSION, isOwner: () => jidManager.isOwner(msg), jidManager, store, statusDetector, updatePrefix: updatePrefixImmediately, getCurrentPrefix, rateLimiter, memberDetector, isPrefixless, commands, commandCategories });
             } catch (error) { UltraCleanLogger.error(`Command ${commandName} failed: ${error.message}`); }
         } else { await handleDefaultCommands(commandName, sock, msg, args, currentPrefix); }
     } catch (error) { UltraCleanLogger.error(`Message handler error: ${error.message}`); }
@@ -1201,18 +1059,32 @@ async function handleIncomingMessage(sock, msg) {
 
 async function handleDefaultCommands(commandName, sock, msg, args, currentPrefix) {
     const chatId = msg.key.remoteJid;
-    const isOwnerUser = jidManager.isOwner(msg);
     try {
         switch (commandName) {
-            case 'ping': await sock.sendMessage(chatId, { text: `🐺 *WOLFTECH v${VERSION}* — Pong! ✅\n⏱️ Uptime: ${Math.round(process.uptime())}s` }, { quoted: msg }); break;
+            case 'ping': await sock.sendMessage(chatId, { text: `👑 *PAXTON MD* — Pong! ✅\n⏱️ Uptime: ${Math.round(process.uptime())}s` }, { quoted: msg }); break;
             case 'uptime': { const uptime = process.uptime(); await sock.sendMessage(chatId, { text: `⏰ *Uptime:* ${Math.floor(uptime / 3600)}h ${Math.floor((uptime % 3600) / 60)}m ${Math.floor(uptime % 60)}s\n💾 *Memory:* ${Math.round(process.memoryUsage().rss / 1024 / 1024)}MB` }, { quoted: msg }); break; }
             case 'help': {
-                let helpText = `🐺 *${BOT_NAME} v${VERSION} HELP*\n\n📋 *Prefix:* ${isPrefixless ? 'none (prefixless)' : `"${currentPrefix}"`}\n📊 *Total Commands:* ${commands.size}\n\n`;
-                for (const category of commandCategories.keys()) { const cmdList = commandCategories.get(category); helpText += `*${category.toUpperCase()}*\n${cmdList.map(c => `• ${currentPrefix}${c}`).join('\n')}\n\n`; }
-                await sock.sendMessage(chatId, { text: helpText }, { quoted: msg }); break;
+                const uptime = process.uptime();
+                const hours = Math.floor(uptime / 3600);
+                const minutes = Math.floor((uptime % 3600) / 60);
+                const seconds = Math.floor(uptime % 60);
+                const memory = Math.round(process.memoryUsage().rss / 1024 / 1024);
+                const ping = Date.now() - (msg.messageTimestamp * 1000);
+                
+                let helpText = `╭━━━〔 PAXTON MD 〕━━⬣\n┃ Owner : Paxton\n┃ Speed : ${ping}ms\n┃ Prefix : ${currentPrefix}\n┃ Commands : ${commands.size}\n┃ Online : ${hours}h ${minutes}m ${seconds}s\n┃ Power : ${memory}MB\n┃ Status : ACTIVE\n╰━━━━━━━━━━━━━━⬣`;
+                
+                for (const category of commandCategories.keys()) {
+                    const cmdList = commandCategories.get(category);
+                    helpText += `\n\n╭━━〔 ${category.toUpperCase()} 〕━━⬣`;
+                    cmdList.forEach(c => { helpText += `\n┃ ◈ ${c}`; });
+                    helpText += `\n╰━━━━━━━━━━━━━━⬣`;
+                }
+                
+                helpText += `\n\n> PAXTON MD - KING OF BOTS 👑`;
+                
+                await sock.sendMessage(chatId, { text: helpText }, { quoted: msg });
+                break;
             }
-            case 'statusstats': { if (!statusDetector) { await sock.sendMessage(chatId, { text: '❌ Status Detector not initialized' }, { quoted: msg }); break; } const stats = statusDetector.getStats(); await sock.sendMessage(chatId, { text: `👁️ *STATUS DETECTOR STATS*\n\n📊 Total Detected: ${stats.totalDetected}\n🕒 Last Detection: ${stats.lastDetection}\n🔧 Detection Enabled: ${stats.detectionEnabled ? '✅' : '❌'}` }, { quoted: msg }); break; }
-            case 'prefixinfo': { const currentP = getCurrentPrefix(); await sock.sendMessage(chatId, { text: `💬 *PREFIX INFO*\n\nCurrent Prefix: ${isPrefixless ? 'none' : `"${currentP}"`}\nPrefixless Mode: ${isPrefixless ? '✅' : '❌'}` }, { quoted: msg }); break; }
         }
     } catch (error) { UltraCleanLogger.error(`Default command error: ${error.message}`); }
 }

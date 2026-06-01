@@ -1,9 +1,10 @@
-const antidemote = {
-    name: 'antidemote',
-    ownerOnly: true,
-    async execute(sock, msg, args, prefix, ctx) {
-        await sock.sendMessage(msg.key.remoteJid, { text: '🛡️ Anti-demote active' }, { quoted: msg });
-    }
+export default {
+  name: 'antidemote',
+  description: 'Prevent demotion',
+  category: 'group',
+  async execute(sock, msg, args, prefix) {
+    await sock.sendMessage(msg.key.remoteJid, { text: `╭━━━〔 ANTI DEMOTE 〕━━⬣
+┃ 🛡️ Anti-demote protection active
+╰━━━━━━━━━━━━━━⬣` });
+  }
 };
-
-export default antidemote;

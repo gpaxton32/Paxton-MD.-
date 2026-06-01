@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>PAXTON MD | Session Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', monospace;
+            background: #000000;
+            color: #ff4444;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Glowing Background Animation */
+        .bg-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: radial-gradient(circle at 50% 50%, #1a0000 0%, #000000 100%);
+        }
+
+        .glow-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0.15) 0%, transparent 70%);
+            animation: pulseGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .logo {
+            font-size: 60px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000;
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000; }
+            50% { text-shadow: 0 0 30px #ff0000, 0 0 60px #ff0000; }
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #ff0000 0%, #ff6666 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header .tagline {
+            color: #ff6666;
+            font-size: 12px;
+            letter-spacing: 3px;
+            margin-top: 10px;
+        }
+
+        /* 3 Tabs */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            background: rgba(20, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 5px;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .tab {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px;
+            color: #ff6666;
+            font-family: 'Orbitron', monospace;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            color: #000000;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+        }
+
+        .tab:hover:not(.active) {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff0000;
+        }
+
+        /* Card */
+        .card {
+            background: rgba(10, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.1);
+        }
+
+        .card-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .card-header h2 {
+            font-size: 1.2rem;
+            color: #ff4444;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: #ff8888;
+            letter-spacing: 1px;
+        }
+
+        .form-group label i {
+            margin-right: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 10px;
+            color: #ff4444;
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #ff0000;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        .form-control::placeholder {
+            color: #ff6666;
+            opacity: 0.5;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-family: 'Orbitron', monospace;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 0, 0, 0.4);
+        }
+
+        /* Pairing Code Display */
+        .pairing-code {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .code-display {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: 6px;
+            color: #ff0000;
+            text-shadow: 0 0 10px #ff0000;
+            font-family: monospace;
+            margin: 20px 0;
+        }
+
+        .qr-container {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+        }
+
+        .qr-container img {
+            max-width: 200px;
+        }
+
+        /* Session Result */
+        .session-result {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .session-string {
+            font-family: monospace;
+            font-size: 10px;
+            word-break: break-all;
+            background: #000;
+            padding: 10px;
+            border-radius: 8px;
+            color: #ff6666;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.4);
+            border-radius: 8px;
+            color: #ff4444;
+            cursor: pointer;
+            font-family: 'Orbitron', monospace;
+            font-size: 12px;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 12px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .alert-success {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            color: #00ff00;
+        }
+
+        .alert-error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff4444;
+        }
+
+        .alert-info {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff8888;
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 2px solid rgba(255, 0, 0, 0.3);
+            border-top-color: #ff0000;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* FAQ */
+        .faq-item {
+            border-bottom: 1px solid rgba(255, 0, 0, 0.2);
+            padding: 15px 0;
+        }
+
+        .faq-question {
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ff6666;
+        }
+
+        .faq-question i {
+            transition: transform 0.3s;
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            color: #ff8888;
+            font-size: 11px;
+            line-height: 1.5;
+            padding-top: 0;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 150px;
+            padding-top: 10px;
+        }
+
+        .faq-item.active .faq-question i {
+            transform: rotate(180deg);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 0, 0, 0.2);
+            margin-top: 20px;
+        }
+
+        .footer a {
+            color: #ff6666;
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 12px;
+        }
+
+        .footer a:hover {
+            color: #ff0000;
+            text-shadow: 0 0 5px #ff0000;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .code-display {
+                font-size: 24px;
+                letter-spacing: 3px;
+            }
+            
+            .tab {
+                font-size: 9px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <div class="glow-effect"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">🦇</div>
+            <h1>PAXTON MD</h1>
+            <div class="tagline">SESSION GENERATOR</div>
+        </div>
+
+        <!-- 3 Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="generate">🔥 GENERATE</button>
+            <button class="tab" data-tab="faq">❓ FAQ</button>
+            <button class="tab" data-tab="info">ℹ️ INFO</button>
+        </div>
+
+        <!-- Tab 1: Generate Session -->
+        <div id="generateTab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-key"></i> Generate Session</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> BOT NUMBER</label>
+                        <input type="tel" id="botNumber" class="form-control" placeholder="27791234567">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> SESSION NAME</label>
+                        <input type="text" id="sessionName" class="form-control" placeholder="my-bot">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fab fa-whatsapp"></i> YOUR NUMBER</label>
+                        <input type="tel" id="yourNumber" class="form-control" placeholder="27791234567">
+                    </div>
+                    <button id="generateBtn" class="btn">
+                        <i class="fas fa-bolt"></i> GENERATE PAIRING CODE
+                    </button>
+                    <div id="result"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: FAQ -->
+        <div id="faqTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-question-circle"></i> FREQUENTLY ASKED QUESTIONS</h2>
+                </div>
+                <div class="card-body">
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            What is a session string?
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            A session string is an encrypted credential that keeps your bot logged into WhatsApp permanently. No QR code needed after first setup.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            How do I use the session string?
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Add it to your .env file as SESSION_ID=PAXTON-SESSION:... or set it in Render/Railway environment variables.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            Is it safe to share?
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            NO! Keep your session string PRIVATE. Anyone with it can control your bot.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            How long does a session last?
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Sessions are permanent unless you logout from WhatsApp. Use the same session forever on multiple devices.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            Can I use one session on multiple bots?
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Yes! One session works across multiple bot instances simultaneously.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Info / Contact -->
+        <div id="infoTab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-info-circle"></i> INFORMATION</h2>
+                </div>
+                <div class="card-body">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <i class="fas fa-crown" style="font-size: 48px; color: #ff0000;"></i>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fab fa-github"></i> REPOSITORY</label>
+                        <div class="session-string" style="text-align: center;">
+                            <a href="https://github.com/gpaxton32/PAXTON-MD-" target="_blank" style="color: #ff4444; text-decoration: none;">
+                                github.com/gpaxton32/PAXTON-MD-
+                            </a>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fab fa-whatsapp"></i> CONTACT OWNER</label>
+                        <div class="session-string" style="text-align: center;">
+                            <span>+27 79 735 2930</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-code-branch"></i> VERSION</label>
+                        <div class="session-string" style="text-align: center;">
+                            PAXTON MD v2.0.0
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-shield-alt"></i> STATUS</label>
+                        <div class="session-string" style="text-align: center;">
+                            <span class="status-dot" style="display: inline-block; width: 8px; height: 8px; background: #00ff00; border-radius: 50%; margin-right: 8px;"></span>
+                            OPERATIONAL
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <a href="https://github.com/gpaxton32/PAXTON-MD-" target="_blank"><i class="fab fa-github"></i> Repo</a>
+            <a href="#"><i class="fab fa-whatsapp"></i> Contact</a>
+            <a href="#"><i class="fas fa-crown"></i> VampireTech</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+    <script>
+        const socket = io();
+        
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                const tabName = tab.dataset.tab;
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.style.display = 'none';
+                });
+                document.getElementById(`${tabName}Tab`).style.display = 'block';
+            });
+        });
+
+        // Generate session
+        document.getElementById('generateBtn').addEventListener('click', async () => {
+            const botNumber = document.getElementById('botNumber').value;
+            const sessionName = document.getElementById('sessionName').value;
+            const yourNumber = document.getElementById('yourNumber').value;
+
+            if (!botNumber || !sessionName || !yourNumber) {
+                showAlert('error', 'Fill all fields');
+                return;
+            }
+
+            showLoading();
+
+            const response = await fetch('/api/pairing', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phoneNumber: botNumber, sessionName, yourNumber })
+            });
+
+            const data = await response.json();
+            if (!data.success) {
+                showAlert('error', data.error || 'Failed');
+            }
+        });
+
+        // Socket events
+        socket.on('pairing-code', (data) => {
+            document.getElementById('result').innerHTML = `
+                <div class="alert alert-success">✅ Pairing Code Generated!</div>
+                <div class="pairing-code">
+                    <div class="code-display">${data.code}</div>
+                    <p style="font-size: 12px; color: #ff8888;">Open WhatsApp → Linked Devices → Link a Device</p>
+                </div>
+            `;
+        });
+
+        socket.on('session-ready', (data) => {
+            document.getElementById('result').innerHTML = `
+                <div class="alert alert-success">✅ ${data.message}</div>
+                <div class="session-result">
+                    <div style="margin-bottom: 10px;">
+                        <strong>SESSION STRING</strong>
+                        <button class="copy-btn" onclick="copyToClipboard('${data.sessionString}')" style="float: right;">COPY</button>
+                    </div>
+                    <div class="session-string">${data.sessionString}</div>
+                </div>
+            `;
+        });
+
+        socket.on('error', (data) => {
+            showAlert('error', data.message);
+        });
+
+        function showLoading() {
+            document.getElementById('result').innerHTML = `<div class="spinner"></div><div class="alert alert-info">Requesting code...</div>`;
+        }
+
+        function showAlert(type, message) {
+            document.getElementById('result').innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            showAlert('success', 'Copied to clipboard!');
+        }
+
+        // FAQ Toggle
+        document.querySelectorAll('.faq-question').forEach(q => {
+            q.addEventListener('click', () => {
+                q.parentElement.classList.toggle('active');
+            });
+        });
+    </script>
+</body>
+</html>

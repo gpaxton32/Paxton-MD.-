@@ -1,0 +1,10 @@
+version: '3'
+services:
+  paxton-md:
+    build: .
+    environment:
+      - SESSION_ID=${SESSION_ID}
+      - BOT_NAME=${BOT_NAME}
+      - PREFIX=${PREFIX}
+      - OWNER_NUMBER=${OWNER_NUMBER}
+    restart: always

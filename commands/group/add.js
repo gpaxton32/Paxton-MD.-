@@ -1,18 +1,16 @@
-export async function initializeAutoJoin(sock) {}
-
-const addCommand = {
-    name: 'add',
-    alias: ['invite'],
-    ownerOnly: true,
-    async execute(sock, msg, args, prefix, ctx) {
-        const chatId = msg.key.remoteJid;
-        if (!args[0]) { await sock.sendMessage(chatId, { text: `Usage: ${prefix}add <number>` }, { quoted: msg }); return; }
-        try {
-            const jid = args[0].replace(/[^0-9]/g, '') + '@s.whatsapp.net';
-            await sock.groupParticipantsUpdate(chatId, [jid], 'add');
-            await sock.sendMessage(chatId, { text: `✅ Added ${args[0]}` }, { quoted: msg });
-        } catch (e) { await sock.sendMessage(chatId, { text: `❌ Failed: ${e.message}` }, { quoted: msg }); }
-    }
+export default {
+  name: 'add',
+  description: 'Add member to group',
+  category: 'group',
+  async execute(sock, msg, args, prefix) {
+    const groupId = msg.key.remoteJid;
+    if (!groupId.includes('@g.us')) return sock.sendMessage(groupId, { text: '❌ Group only' });
+    
+    const number = args[0];
+    if (!number) return sock.sendMessage(groupId, { text: `Usage: ${prefix}add 27791234567` });
+    
+    const jid = number.includes('@') ? number : `${number}@s.whatsapp.net`;
+    await sock.groupParticipantsUpdate(groupId, [jid], 'add');
+    await sock.sendMessage(groupId, { text: `✅ Added @${number}`, mentions: [jid] });
+  }
 };
-
-export default addCommand;

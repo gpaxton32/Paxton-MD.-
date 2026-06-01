@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/WOLFTECH-WhatsApp%20Bot-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WOLFTECH"/>
+<img src="https://img.shields.io/badge/PAXTON MD-WhatsApp%20Bot-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="PAXTON MD"/>
 
-# 🐺 WOLFTECH — WhatsApp Bot Framework
+# 🐺 PAXTON MD — WhatsApp Bot Framework
 
 **A fast, modular, open-source WhatsApp bot framework for developers.**  
 Build your own feature-rich WhatsApp bot in minutes — no experience required.
@@ -18,14 +18,14 @@ Build your own feature-rich WhatsApp bot in minutes — no experience required.
 </div>
 
 
-<img src="https://i.ibb.co/N6fVpZtL/upload-1778355377958-34f272b3-jpg.jpg" alt="WOLFTECH Banner" width="100%"/>
+<img src="https://i.ibb.co/N6fVpZtL/upload-1778355377958-34f272b3-jpg.jpg" alt="PAXTON MD Banner" width="100%"/>
 ---
 
-## 🌍 What Is 🐺 WOLFTECH — WhatsApp Bot Framework?
+## 🌍 What Is 🐺 PAXTON MD — WhatsApp Bot Framework?
 
-**🐺 WOLFTECH — WhatsApp Bot Framework** is a free, open-source WhatsApp bot framework built on top of [Baileys](https://github.com/WhiskeySockets/Baileys) — the most popular unofficial WhatsApp Web API library for Node.js. It gives developers a clean, well-structured starting point to build their own WhatsApp bots without dealing with the complexity of raw WebSocket connections, session management, or message parsing.
+**🐺 PAXTON MD — WhatsApp Bot Framework** is a free, open-source WhatsApp bot framework built on top of [Baileys](https://github.com/WhiskeySockets/Baileys) — the most popular unofficial WhatsApp Web API library for Node.js. It gives developers a clean, well-structured starting point to build their own WhatsApp bots without dealing with the complexity of raw WebSocket connections, session management, or message parsing.
 
-Whether you want to build a **group management bot**, a **customer support bot**, an **automation tool**, or just learn how WhatsApp bots work under the hood — WOLFTECH gives you the foundation.
+Whether you want to build a **group management bot**, a **customer support bot**, an **automation tool**, or just learn how WhatsApp bots work under the hood — PAXTON MD gives you the foundation.
 
 > 🎯 **Built for developers by developers.** Fork it, extend it, make it yours.
 
@@ -72,8 +72,8 @@ Whether you want to build a **group management bot**, a **customer support bot**
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/wolftech-bot.git
-cd wolftech-bot
+git clone https://github.com/YOUR_USERNAME/paxton-bot.git
+cd paxton-bot
 ```
 
 ### 2. Install dependencies
@@ -91,7 +91,7 @@ cp .env.example .env
 Edit `.env` with your settings:
 
 ```env
-BOT_NAME=WOLFTECH
+BOT_NAME=PAXTON MD
 PREFIX=.
 ```
 
@@ -104,7 +104,7 @@ node index.js
 On first run you will see the login menu:
 
 ```
-🐺 WOLFTECH v1.1.3 - LOGIN SYSTEM
+🐺 PAXTON MD v1.1.3 - LOGIN SYSTEM
 1) Pairing Code Login (Recommended)
 2) Clean Session & Start Fresh
 3) Use Session ID from Environment
@@ -117,7 +117,7 @@ Choose **option 1**, enter your phone number (with country code, no `+`), then e
 ## 🗂️ Project Structure
 
 ```
-wolftech-bot/
+paxton-bot/
 ├── index.js                  # Main entry point — bot core
 ├── .env                      # Environment variables
 ├── .env.example              # Environment variable template
@@ -152,7 +152,7 @@ wolftech-bot/
 
 ## ⚙️ Command System
 
-This is the heart of WOLFTECH. The entire command system is designed so that **adding a new command is as simple as creating a new file**.
+This is the heart of PAXTON MD. The entire command system is designed so that **adding a new command is as simple as creating a new file**.
 
 ### How command loading works
 
@@ -249,7 +249,7 @@ commands/general/ping.disabled.js   ← skipped by the loader
 
 ## 🔐 Authentication
 
-WOLFTECH supports two login methods:
+PAXTON MD supports two login methods:
 
 ### Method 1 — Pairing Code (Recommended)
 
@@ -269,7 +269,7 @@ The bot will authenticate automatically without any prompts — perfect for clou
 
 ## 🤖 JID Resolution
 
-WhatsApp JIDs (Jabber IDs) are the unique identifiers for every user, group, and channel. WOLFTECH handles all JID types correctly:
+WhatsApp JIDs (Jabber IDs) are the unique identifiers for every user, group, and channel. PAXTON MD handles all JID types correctly:
 
 | JID Type | Example | Meaning |
 |---|---|---|
@@ -278,7 +278,7 @@ WhatsApp JIDs (Jabber IDs) are the unique identifiers for every user, group, and
 | `@lid` | `12345:67@lid` | Linked/companion device |
 | `@newsletter` | `xxx@newsletter` | WhatsApp Channel |
 
-`@lid` JIDs are companion device identifiers that don't contain a phone number. WOLFTECH resolves them back to real phone JIDs using a 4-step fallback chain:
+`@lid` JIDs are companion device identifiers that don't contain a phone number. PAXTON MD resolves them back to real phone JIDs using a 4-step fallback chain:
 
 1. Group participant metadata (has `phoneNumber` on some builds)
 2. Baileys signal repository LID→PN mapping
@@ -294,7 +294,7 @@ Every incoming message is printed in a structured, colour-coded log:
 **DM (green):**
 ```
 ╭─────────────────────────────────────
-│ 🐺 WOLFTECH LOG #12
+│ 🐺 PAXTON MD LOG #12
 ├─────────────────────────────────────
 │ 👤 Name   : Silent Wolf
 │ ☎️  Number : +254785471416
@@ -308,7 +308,7 @@ Every incoming message is printed in a structured, colour-coded log:
 **Group message (green):**
 ```
 ╭──────────────────────────────────────────
-│ 🐺 WOLFTECH LOG #13
+│ 🐺 PAXTON MD LOG #13
 ├──────────────────────────────────────────
 │ 👥 Group  : Wolf Empire
 │ 👤 Sender : Silent Wolf
@@ -331,7 +331,7 @@ Every incoming message is printed in a structured, colour-coded log:
 npm install -g pm2
 
 # Start with PM2
-pm2 start index.js --name wolftech
+pm2 start index.js --name paxton
 
 # Auto-restart on reboot
 pm2 startup
@@ -343,7 +343,7 @@ pm2 save
 Set these environment variables on your platform:
 
 ```env
-BOT_NAME=WOLFTECH
+BOT_NAME=PAXTON MD
 PREFIX=.
 SESSION_ID=WOLF-BOT:your_session_string_here
 ```
@@ -392,7 +392,7 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting.
 ## ❓ FAQ
 
 **Q: Is this against WhatsApp's Terms of Service?**  
-A: Using unofficial APIs carries inherent risk. Use a dedicated bot number, not your personal account. WOLFTECH is provided for educational and development purposes.
+A: Using unofficial APIs carries inherent risk. Use a dedicated bot number, not your personal account. PAXTON MD is provided for educational and development purposes.
 
 **Q: My session keeps disconnecting. What do I do?**  
 A: Try option 2 (Clean Session) from the login menu, then re-pair. Persistent disconnects are usually caused by running the same session on multiple devices simultaneously.
@@ -418,7 +418,7 @@ You are free to use, modify, and distribute this code for personal or commercial
 
 ## ⚠️ Disclaimer
 
-WOLFTECH is an independent open-source project. It is **not affiliated with, endorsed by, or connected to WhatsApp LLC or Meta Platforms Inc.** in any way. Use responsibly and at your own risk.
+PAXTON MD is an independent open-source project. It is **not affiliated with, endorsed by, or connected to WhatsApp LLC or Meta Platforms Inc.** in any way. Use responsibly and at your own risk.
 
 ---
 
